@@ -39,12 +39,12 @@ public abstract class ShaderManagerMixin {
 	@Unique
 	private static ShaderInjector cfi_terrainVertexInjector() {
 		ShaderInjector injector = new ShaderInjector();
-		FadeShader shader = new FadeShader();
+		FadeShader shader = new FadeShader().baseLocation(9);
 
 		injector.replace("#version 150", "#version 330 core");
 
 		if (Config.isFadeEnabled && !CompatibilityHook.isDHDitherEnabled())
-			injector.insertAfterOutVars("flat out int cfi_material;");
+			injector.insertAfterOutVars(shader.withLoc(FadeShader.MATERIAL, "flat out uint cfi_material;"));
 
 		injector.insertAfterOutVars(shader
 			.dhUniforms(true)
@@ -61,10 +61,10 @@ public abstract class ShaderManagerMixin {
 				.vertInitOutVars("localPos", "offsetPos")
 				.vertInitMod("localPos", "vertexWorldPos", false, "offsetPos", true)
 				// push water and lava slightly down
-				.newLine("if (irisMaterial == 12 || irisMaterial == 6) { vertexWorldPos.y -= 0.115; }")
+				.newLine("if (materialNormalTile.x == 12u || materialNormalTile.x == 6u) { vertexWorldPos.y -= 0.115; }")
 				.newLineIf(
 					Config.isFadeEnabled && !CompatibilityHook.isDHDitherEnabled(),
-					"cfi_material = irisMaterial;"
+					"cfi_material = materialNormalTile.x;"
 				)
 				.flushMultiline()
 		);
@@ -75,7 +75,7 @@ public abstract class ShaderManagerMixin {
 	@Unique
 	private static ShaderInjector cfi_terrainFragmentInjector() {
 		ShaderInjector injector = new ShaderInjector();
-		FadeShader shader = new FadeShader();
+		FadeShader shader = new FadeShader().baseLocation(9);
 
 		injector.insertAfterInVars(
 			shader.dhSamplers()
@@ -84,7 +84,7 @@ public abstract class ShaderManagerMixin {
 		);
 
 		if (Config.isFadeEnabled && !CompatibilityHook.isDHDitherEnabled())
-			injector.insertAfterInVars("flat in int cfi_material;");
+			injector.insertAfterInVars(shader.withLoc(FadeShader.MATERIAL, "flat in uint cfi_material;"));
 
 		injector.insertAfterInVars(
 			shader.fragInVars(false)
@@ -103,7 +103,7 @@ public abstract class ShaderManagerMixin {
 				"if (allowDither)"
 			);
 		} else {
-			String whenOccluded = Config.isFadeEnabled ? "if (cfi_material != 12) { discard; }" : "discard;";
+			String whenOccluded = Config.isFadeEnabled ? "if (cfi_material != 12u) { discard; }" : "discard;";
 			shader.dhMaskLod(whenOccluded, "vPos", "vertexWorldPos", true);
 		}
 

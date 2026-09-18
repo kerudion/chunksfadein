@@ -6,6 +6,7 @@ import com.koteinik.chunksfadein.compat.dh.ext.LodBufferContainerExt;
 import com.koteinik.chunksfadein.config.Config;
 import com.koteinik.chunksfadein.core.Fader;
 import com.koteinik.chunksfadein.core.Utils;
+import com.seibel.distanthorizons.api.enums.rendering.EDhApiTerrainVertexFormat;
 import com.seibel.distanthorizons.core.dataObjects.render.bufferBuilding.LodBufferContainer;
 import com.seibel.distanthorizons.core.pos.DhSectionPos;
 import com.seibel.distanthorizons.core.pos.blockPos.DhBlockPos;
@@ -30,7 +31,7 @@ public abstract class NoIrisLodBufferContainerMixin implements LodBufferContaine
 	private Fader fader = null;
 
 	@Inject(method = "<init>", at = @At(value = "TAIL"))
-	private void modifyConstructor(long pos, DhBlockPos minCornerBlockPos, CallbackInfo ci) {
+	private void modifyConstructor(long pos, DhBlockPos minCornerBlockPos, EDhApiTerrainVertexFormat vertexFormat, CallbackInfo ci) {
 		fader = DHState.getFader(pos);
 	}
 
