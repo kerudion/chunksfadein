@@ -70,7 +70,7 @@ public abstract class NoIrisGlDhMetaRendererMixin implements GlDhMetaRendererExt
 		method = "setGLState",
 		at = @At(
 			value = "INVOKE",
-			target = "Lorg/lwjgl/opengl/GL32;glClearDepth(D)V"
+			target = "Lcom/seibel/distanthorizons/lwjgl/ILWJGLService;glClearDepth(D)V"
 		)
 	)
 	private void avoidClear(DhApiRenderParam renderEventParam, boolean firstPass, CallbackInfo ci) {

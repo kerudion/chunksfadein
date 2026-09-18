@@ -9,10 +9,10 @@ import com.koteinik.chunksfadein.core.Utils;
 import com.koteinik.chunksfadein.hooks.CompatibilityHook;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.seibel.distanthorizons.api.enums.config.EDhApiMcRenderingFadeMode;
+import com.seibel.distanthorizons.api.interfaces.render.renderDef.objects.IDhApiTerrainBufferContainer;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam;
 import com.seibel.distanthorizons.common.render.openGl.glObject.shader.GlShaderProgram;
 import com.seibel.distanthorizons.common.render.openGl.terrain.GlDhTerrainShaderProgram;
-import com.seibel.distanthorizons.core.dataObjects.render.bufferBuilding.LodBufferContainer;
 import com.seibel.distanthorizons.core.util.RenderUtil;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.opengl.GL13;
@@ -94,11 +94,11 @@ public abstract class GlDhTerrainShaderProgramMixin extends GlShaderProgram impl
 	}
 
 	@Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/seibel/distanthorizons/coreapi/DependencyInjection/ApiEventInjector;fireAllEvents(Ljava/lang/Class;Ljava/lang/Object;)Z", ordinal = 1))
-	private void modifyRender(CallbackInfo ci, @Local(name = "bufferContainer") LodBufferContainer bufferContainer) {
+	private void modifyRender(CallbackInfo ci, @Local(name = "apiBufferContainer") IDhApiTerrainBufferContainer apiBufferContainer) {
 		if (!Config.isModEnabled || !CompatibilityHook.isDHRenderingEnabled())
 			return;
 
-		((LodBufferContainerExt) bufferContainer)
+		((LodBufferContainerExt) apiBufferContainer)
 			.bind(this);
 	}
 
