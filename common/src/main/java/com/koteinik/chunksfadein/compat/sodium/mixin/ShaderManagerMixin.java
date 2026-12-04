@@ -45,7 +45,7 @@ public class ShaderManagerMixin {
 
 	private static ShaderInjector prepareFragmentInjector() {
 		ShaderInjector injector = new ShaderInjector();
-		FadeShader shader = new FadeShader().baseLocation(8);
+		FadeShader shader = new FadeShader().baseLocation(9);
 
 		injector.insertAfterInVars(shader.fragInVars().flushMultiline());
 
@@ -91,7 +91,7 @@ public class ShaderManagerMixin {
 
 	private static ShaderInjector prepareVertexInjector() {
 		ShaderInjector injector = new ShaderInjector();
-		FadeShader shader = new FadeShader().baseLocation(8);
+		FadeShader shader = new FadeShader().baseLocation(9);
 
 		injector.insertAfterStr(
 			"uniform isamplerBuffer u_SectionTimeInfo;",
@@ -106,7 +106,7 @@ public class ShaderManagerMixin {
 		injector.insertAfterStr(
 			"_vert_init();",
 			shader
-				.newLine("vec3 cfi_position = _vert_position + u_RegionOffset + _get_draw_translation(_draw_id);")
+				.newLine("vec3 cfi_position = _vert_position + u_RegionOffset + _get_draw_translation(_draw_id) - u_CameraOffset;")
 				.vertInitOutVarsDrawId("_vert_position", "{mesh_id}")
 				.vertInitMod("_vert_position", "cfi_position", true, "vec3({mesh_id})", true)
 				.flushMultiline()

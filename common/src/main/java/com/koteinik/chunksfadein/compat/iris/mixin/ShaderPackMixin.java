@@ -18,12 +18,16 @@ public class ShaderPackMixin {
 		method = "lambda$new$8",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/irisshaders/iris/shaderpack/preprocessor/JcppProcessor;glslPreprocessSource(Ljava/lang/String;Ljava/lang/Iterable;)Ljava/lang/String;"
+			target = "Lnet/irisshaders/iris/shaderpack/preprocessor/JcppProcessor;glslPreprocessSource(Ljava/lang/String;Ljava/lang/Iterable;Lnet/irisshaders/iris/shaderpack/option/RealtimeSettings;)Ljava/lang/String;"
 		)
 	)
-	private static void modifyInit(
-		List<?> list, IncludeProcessor includeProcessor, Iterable<?> iterable, AbsolutePackPath path, CallbackInfoReturnable<?> ci,
-		@Local(name = "programString") String programString) {
+	private void modifyInit(
+		List<?> disabledPrograms,
+		IncludeProcessor includeProcessor,
+		Iterable<?> finalEnvironmentDefines1,
+		AbsolutePackPath path, CallbackInfoReturnable<?> ci,
+		@Local(name = "programString") String programString
+	) {
 		IrisPatcher.currentShaderName.set(programString.contains("/") ? programString.split("/")[1] : programString);
 	}
 }

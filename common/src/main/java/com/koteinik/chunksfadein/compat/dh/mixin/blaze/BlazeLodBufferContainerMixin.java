@@ -7,6 +7,8 @@ import com.koteinik.chunksfadein.core.Fader;
 import com.koteinik.chunksfadein.core.Utils;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.seibel.distanthorizons.api.enums.rendering.EDhApiTerrainVertexFormat;
+import com.seibel.distanthorizons.api.objects.math.DhApiVec3i;
 import com.seibel.distanthorizons.core.dataObjects.render.bufferBuilding.LodBufferContainer;
 import com.seibel.distanthorizons.core.pos.DhSectionPos;
 import com.seibel.distanthorizons.core.pos.blockPos.DhBlockPos;
@@ -27,7 +29,7 @@ import java.nio.ByteBuffer;
 public abstract class BlazeLodBufferContainerMixin implements BlazeLodBufferContainerExt {
 	@Shadow
 	@Final
-	public DhBlockPos minCornerBlockPos;
+	public DhApiVec3i minCornerBlockPos;
 
 	@Shadow
 	@Final
@@ -39,7 +41,7 @@ public abstract class BlazeLodBufferContainerMixin implements BlazeLodBufferCont
 	private GpuBuffer cfi_fadeBuffer = null;
 
 	@Inject(method = "<init>", at = @At(value = "TAIL"))
-	private void cfi_init(long pos, DhBlockPos minCornerBlockPos, CallbackInfo ci) {
+	private void cfi_init(long pos, DhBlockPos minCornerBlockPos, EDhApiTerrainVertexFormat vertexFormat, CallbackInfo ci) {
 		cfi_fader = DHState.getFader(pos);
 	}
 
@@ -99,8 +101,8 @@ public abstract class BlazeLodBufferContainerMixin implements BlazeLodBufferCont
 	@Unique
 	private boolean cfi_isInRenderDistance() {
 		int size = DhSectionPos.getChunkWidth(pos);
-		int bX = (int) Math.floor((double) minCornerBlockPos.getX() / 16);
-		int bZ = (int) Math.floor((double) minCornerBlockPos.getZ() / 16);
+		int bX = (int) Math.floor((double) minCornerBlockPos.x / 16);
+		int bZ = (int) Math.floor((double) minCornerBlockPos.z / 16);
 
 		Vec3 cameraPosition = Utils.cameraPosition();
 		int cX = (int) Math.floor(cameraPosition.x / 16);

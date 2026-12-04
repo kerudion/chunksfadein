@@ -1,9 +1,8 @@
-package com.koteinik.chunksfadein.compat.dh.mixin.ogl.no_iris;
+package com.koteinik.chunksfadein.compat.dh.mixin.ogl;
 
 import com.koteinik.chunksfadein.ShaderUtils;
 import com.koteinik.chunksfadein.compat.dh.ext.DhRenderProgramExt;
 import com.koteinik.chunksfadein.compat.dh.ext.GlDhMetaRendererExt;
-import com.koteinik.chunksfadein.compat.dh.mixin.ogl.GlDhTerrainRendererMixin;
 import com.koteinik.chunksfadein.config.Config;
 import com.koteinik.chunksfadein.hooks.CompatibilityHook;
 import com.seibel.distanthorizons.api.interfaces.override.rendering.IDhApiShaderProgram;
@@ -25,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.nio.IntBuffer;
 
 @Mixin(value = GlDhMetaRenderer.class, remap = false)
-public abstract class NoIrisGlDhMetaRendererMixin implements GlDhMetaRendererExt {
+public abstract class GlDhMetaRendererMixin implements GlDhMetaRendererExt {
 	@Shadow
 	private IDhApiShaderProgram shaderProgramForThisFrame;
 
@@ -70,7 +69,7 @@ public abstract class NoIrisGlDhMetaRendererMixin implements GlDhMetaRendererExt
 		method = "setGLState",
 		at = @At(
 			value = "INVOKE",
-			target = "Lorg/lwjgl/opengl/GL32;glClearDepth(D)V"
+			target = "Lcom/seibel/distanthorizons/lwjgl/ILWJGLService;glClearDepth(D)V"
 		)
 	)
 	private void avoidClear(DhApiRenderParam renderEventParam, boolean firstPass, CallbackInfo ci) {

@@ -33,9 +33,7 @@ public class ChunksFadeInMixinPlugin implements IMixinConfigPlugin {
 			}
 
 			if (api == EDhApiRenderingEngine.AUTO)
-				api = hasClass("net.irisshaders.iris.api.v0.IrisApi")
-					? EDhApiRenderingEngine.OPEN_GL
-					: VersionConstants.INSTANCE.getDefaultRenderingEngine();
+				api = VersionConstants.INSTANCE.getDefaultRenderingEngine();
 
 			dhIsBlaze = api == EDhApiRenderingEngine.BLAZE_3D;
 		}
@@ -48,8 +46,7 @@ public class ChunksFadeInMixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		boolean isNoIrisMixin = mixinClassName.contains("no_iris");
-		boolean isIrisMixin = !isNoIrisMixin && mixinClassName.contains("iris");
+		boolean isIrisMixin = mixinClassName.contains("iris");
 		boolean isDHMixin = mixinClassName.contains("dh");
 
 		boolean hasIris = hasClass("net.irisshaders.iris.api.v0.IrisApi");
@@ -59,9 +56,6 @@ public class ChunksFadeInMixinPlugin implements IMixinConfigPlugin {
 		boolean isBlazeMixin = mixinClassName.contains("blaze");
 
 		boolean allow = true;
-
-		if (isNoIrisMixin && hasIris)
-			allow = false;
 
 		if (isIrisMixin && !hasIris)
 			allow = false;

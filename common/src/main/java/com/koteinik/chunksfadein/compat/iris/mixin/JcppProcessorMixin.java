@@ -6,6 +6,7 @@ import com.koteinik.chunksfadein.core.AnimationType;
 import com.koteinik.chunksfadein.core.FadeType;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.irisshaders.iris.helpers.StringPair;
+import net.irisshaders.iris.shaderpack.option.RealtimeSettings;
 import net.irisshaders.iris.shaderpack.preprocessor.JcppProcessor;
 import org.anarres.cpp.Preprocessor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,16 +37,13 @@ public class JcppProcessorMixin {
 	};
 
 	@Inject(
-		method = "glslPreprocessSource",
+		method = "glslPreprocessSource(Ljava/lang/String;Ljava/lang/Iterable;Lnet/irisshaders/iris/shaderpack/option/RealtimeSettings;)Ljava/lang/String;",
 		at = @At(
 			value = "INVOKE",
 			target = "Lorg/anarres/cpp/Preprocessor;setListener(Lorg/anarres/cpp/PreprocessorListener;)V"
 		)
 	)
-	private static void modifyGlslPreprocessSource(String source,
-	                                               Iterable<StringPair> environmentDefines,
-	                                               CallbackInfoReturnable<String> cir,
-	                                               @Local(name = "pp") Preprocessor pp) {
+	private static void modifyGlslPreprocessSource(String source, Iterable<StringPair> environmentDefines, RealtimeSettings realtime, CallbackInfoReturnable<String> cir, @Local(name = "pp") Preprocessor pp) {
 		if (!Config.isModEnabled)
 			return;
 
@@ -77,7 +75,7 @@ public class JcppProcessorMixin {
 	}
 
 	@ModifyVariable(
-		method = "glslPreprocessSource",
+		method = "glslPreprocessSource(Ljava/lang/String;Ljava/lang/Iterable;Lnet/irisshaders/iris/shaderpack/option/RealtimeSettings;)Ljava/lang/String;",
 		at = @At(
 			value = "INVOKE",
 			target = "Lorg/anarres/cpp/Preprocessor;setListener(Lorg/anarres/cpp/PreprocessorListener;)V"
