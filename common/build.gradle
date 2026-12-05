@@ -7,6 +7,13 @@ base {
     archivesName = "chunksfadein-common"
 }
 
+repositories.withType(MavenArtifactRepository).configureEach { repo ->
+    if (repo.name == "MavenCentralLWJGL") {
+        repo.url = "https://libraries.minecraft.net/"
+        repo.artifactUrls "https://repo.maven.apache.org/maven2/"
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
 
