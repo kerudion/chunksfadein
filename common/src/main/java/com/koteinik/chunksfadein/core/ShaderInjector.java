@@ -201,6 +201,16 @@ public class ShaderInjector {
 			: "color";
 		toInject = toInject.replace("{color}", color);
 
+		String fadeFactor = shaderCode.contains("v_fadeFactor")
+			? "v_fadeFactor"
+			: "fadeFactor";
+		toInject = toInject.replace("{fade_factor}", fadeFactor);
+
+		String cameraOffset = shaderCode.contains("u_CameraOffset")
+			? " - u_CameraOffset"
+			: "";
+		toInject = toInject.replace("{camera_offset}", cameraOffset);
+
 		return toInject;
 	}
 }
