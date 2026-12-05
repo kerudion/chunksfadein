@@ -79,8 +79,7 @@ public abstract class ShaderLoaderMixin {
 		};
 
 		injector.replace(
-			"fragColor = _linearFog({color}, v_FragDistance, u_FogColor, u_EnvironmentFog, u_RenderFog, fadeFactor);",
-			"#ifdef USE_FOG",
+			"fragColor = _linearFog({color}, v_FragDistance, u_FogColor, u_EnvironmentFog, u_RenderFog, {fade_factor});",
 			"vec3 fadeColor;",
 			"vec4 fogColor = u_FogColor;",
 			"if (cfi_FadeFactor < 1.0 || %s) {".formatted(inFogRange),
@@ -90,16 +89,7 @@ public abstract class ShaderLoaderMixin {
 			"}",
 			"}",
 			"fragColor = _linearFog({color}, v_FragDistance, fogColor, u_EnvironmentFog, u_RenderFog, 1.0);",
-			shader.fragColorMod("{frag_color}.rgb", "fadeColor", true).flushMultiline(),
-			"#else",
-			"if (cfi_FadeFactor < 1.0) {",
-			"vec3 fadeColor = texture(cfi_sky, gl_FragCoord.xy / cfi_screenSize).rgb;",
-			shader.fragColorMod("{frag_color}.rgb", "fadeColor", false).flushMultiline(),
-			"}",
-			"else {",
-			"{frag_color} = {color};",
-			"}",
-			"#endif"
+			shader.fragColorMod("{frag_color}.rgb", "fadeColor", true).flushMultiline()
 		);
 
 		return injector;
@@ -119,11 +109,17 @@ public abstract class ShaderLoaderMixin {
 		injector.insertAfterStr(
 			"_vert_init();",
 			shader
-				.newLine("vec3 cfi_position = _vert_position + u_RegionOffset + _get_draw_translation(_draw_id);")
+				.newLine("vec3 cfi_position = _vert_position + u_RegionOffset + _get_draw_translation(_draw_id){camera_offset};")
 				.vertInitOutVarsDrawId("_vert_position", "{mesh_id}")
 				.vertInitMod("_vert_position", "cfi_position", true, "vec3({mesh_id})", true)
 				.flushMultiline()
 		);
+
+		if (Config.isModEnabled)
+			injector.replace(
+				"{fade_factor} = (chunkFade < 0) ? 1.0 : fade;",
+				"{fade_factor} = 1.0;"
+			);
 
 		return injector;
 	}
