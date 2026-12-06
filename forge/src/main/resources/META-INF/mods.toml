@@ -34,3 +34,10 @@ mandatory = false
 versionRange = "${oculus_version_range}"
 ordering = "NONE"
 side = "CLIENT"
+
+[[dependencies.chunksfadein]]
+modId = "distanthorizons"
+mandatory = false
+versionRange = "${dh_version_range}"
+ordering = "NONE"
+side = "CLIENT"

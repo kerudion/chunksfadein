@@ -5,7 +5,7 @@ import com.koteinik.chunksfadein.core.SkyFBO;
 import com.koteinik.chunksfadein.hooks.CompatibilityHook;
 import com.seibel.distanthorizons.common.render.openGl.postProcessing.ssao.GlDhSSAOShader_forge;
 import com.seibel.distanthorizons.common.render.openGl.util.GlAbstractShaderRenderer;
-import com.seibel.distanthorizons.core.render.RenderParams;
+import com.seibel.distanthorizons.core.render.RenderParam;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL20;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,7 +28,7 @@ public abstract class SSAOShaderMixin_forge extends GlAbstractShaderRenderer {
 	}
 
 	@Inject(method = "onApplyUniforms", at = @At(value = "TAIL"))
-	private void modifyOnApplyUniforms(RenderParams renderParams, CallbackInfo ci) {
+	private void modifyOnApplyUniforms(RenderParam renderParams, CallbackInfo ci) {
 		if (!Config.isModEnabled || !Config.isFadeEnabled || !CompatibilityHook.isDHSSAOEnabled())
 			return;
 

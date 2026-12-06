@@ -41,6 +41,7 @@ subprojects {
                 "sodium_version_range"   : project.sodium_version_range_fabric,
                 "iris_version_range"     : project.iris_version_range_fabric,
                 "oculus_version_range"   : project.oculus_version_range,
+                "dh_version_range"       : isFabric ? project.dh_version_range_fabric : project.dh_version_range_neoforge,
         ]
 
         filesMatching(["fabric.mod.json", "META-INF/mods.toml"]) {
