@@ -50,6 +50,7 @@
   },
   "breaks": {
     "iris": "${iris_version_range}",
+    "distanthorizons": "${dh_version_range}",
     "optifabric": "*"
   },
   "entrypoints": {

@@ -72,3 +72,10 @@ type = "optional"
 versionRange = "${monocle_version_range}"
 ordering = "NONE"
 side = "CLIENT"
+
+[[dependencies.chunksfadein]]
+modId = "distanthorizons"
+type = "optional"
+versionRange = "${dh_version_range}"
+ordering = "NONE"
+side = "CLIENT"
