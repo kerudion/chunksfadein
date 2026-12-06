@@ -6,32 +6,28 @@ import com.koteinik.chunksfadein.config.Config;
 import com.koteinik.chunksfadein.core.SkyFBO;
 import com.koteinik.chunksfadein.core.Utils;
 import com.koteinik.chunksfadein.hooks.CompatibilityHook;
-import com.seibel.distanthorizons.core.render.RenderParams;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.seibel.distanthorizons.api.interfaces.render.renderDef.IDhApiMetaRenderer;
+import com.seibel.distanthorizons.core.render.RenderParam;
 import com.seibel.distanthorizons.core.render.renderer.LodRenderer;
 import com.seibel.distanthorizons.core.wrapperInterfaces.minecraft.IProfilerWrapper;
-import com.seibel.distanthorizons.core.wrapperInterfaces.render.renderPass.IDhMetaRenderer;
 import org.lwjgl.opengl.GL30;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = LodRenderer.class, remap = false)
 public class NoIrisLodRendererMixin {
-
-	@Shadow
-	private IDhMetaRenderer metaRenderer;
-
 	@Inject(
-		method = "renderTerrain(Lcom/seibel/distanthorizons/core/render/RenderParams;Lcom/seibel/distanthorizons/core/wrapperInterfaces/minecraft/IProfilerWrapper;Z)V",
+		method = "renderTerrain(Lcom/seibel/distanthorizons/core/render/RenderParam;Lcom/seibel/distanthorizons/core/wrapperInterfaces/minecraft/IProfilerWrapper;Z)V",
 		at = @At(
 			value = "INVOKE",
-			target = "Lcom/seibel/distanthorizons/core/render/renderer/LodRenderer;renderTerrain(Lcom/seibel/distanthorizons/core/wrapperInterfaces/render/renderPass/IDhTerrainRenderer;Lcom/seibel/distanthorizons/core/render/RenderBufferHandler;Lcom/seibel/distanthorizons/core/render/RenderParams;ZLcom/seibel/distanthorizons/core/wrapperInterfaces/minecraft/IProfilerWrapper;)V",
+			target = "Lcom/seibel/distanthorizons/core/render/renderer/LodRenderer;renderTerrain(Lcom/seibel/distanthorizons/api/interfaces/render/renderDef/IDhApiTerrainRenderer;Lcom/seibel/distanthorizons/core/render/RenderBufferHandler;Lcom/seibel/distanthorizons/core/render/RenderParam;Lcom/seibel/distanthorizons/api/enums/rendering/EDhApiTerrainRenderPass;)V",
 			ordinal = 0
 		)
 	)
-	private void updateMaskAndbindAttachments(RenderParams renderParams, IProfilerWrapper profiler, boolean runningDeferredPass, CallbackInfo ci) {
+	private void updateMaskAndbindAttachments(RenderParam renderParams, IProfilerWrapper profiler, boolean runningDeferredPass, CallbackInfo ci) {
 		if (!Config.isModEnabled || !Config.isFadeEnabled || !CompatibilityHook.isDHSSAOEnabled())
 			return;
 
@@ -39,14 +35,20 @@ public class NoIrisLodRendererMixin {
 	}
 
 	@Inject(
-		method = "renderTerrain(Lcom/seibel/distanthorizons/core/render/RenderParams;Lcom/seibel/distanthorizons/core/wrapperInterfaces/minecraft/IProfilerWrapper;Z)V",
+		method = "renderTerrain(Lcom/seibel/distanthorizons/core/render/RenderParam;Lcom/seibel/distanthorizons/core/wrapperInterfaces/minecraft/IProfilerWrapper;Z)V",
 		at = @At(
 			value = "INVOKE",
-			target = "Lcom/seibel/distanthorizons/core/wrapperInterfaces/render/renderPass/IDhMetaRenderer;runRenderPassCleanup(Lcom/seibel/distanthorizons/core/render/RenderParams;)V",
+			target = "Lcom/seibel/distanthorizons/api/interfaces/render/renderDef/IDhApiMetaRenderer;runRenderPassCleanup(Lcom/seibel/distanthorizons/api/methods/events/sharedParameterObjects/DhApiRenderParam;)V",
 			shift = At.Shift.AFTER
 		)
 	)
-	private void blitDHBufferAfterDraw(RenderParams renderParams, IProfilerWrapper profiler, boolean runningDeferredPass, CallbackInfo ci) {
+	private void blitDHBufferAfterDraw(
+		RenderParam renderParams,
+		IProfilerWrapper profiler,
+		boolean runningDeferredPass,
+		CallbackInfo ci,
+		@Local(name = "metaRenderer") IDhApiMetaRenderer metaRenderer
+	) {
 		if (!Config.isModEnabled || !Config.isFadeEnabled || !CompatibilityHook.isDHRenderingEnabled())
 			return;
 

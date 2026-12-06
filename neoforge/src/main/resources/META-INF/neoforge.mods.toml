@@ -37,3 +37,10 @@ type = "optional"
 versionRange = "${iris_version_range}"
 ordering = "NONE"
 side = "CLIENT"
+
+[[dependencies.chunksfadein]]
+modId = "distanthorizons"
+type = "optional"
+versionRange = "${dh_version_range}"
+ordering = "NONE"
+side = "CLIENT"
