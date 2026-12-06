@@ -8,11 +8,11 @@ import com.koteinik.chunksfadein.config.Config;
 import com.koteinik.chunksfadein.hooks.CompatibilityHook;
 import com.seibel.distanthorizons.api.interfaces.override.rendering.IDhApiShaderProgram;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam;
-import com.seibel.distanthorizons.common.render.openGl.GlDhMetaRenderer_fabric;
-import com.seibel.distanthorizons.common.render.openGl.GlDhTerrainRenderer_fabric;
-import com.seibel.distanthorizons.common.render.openGl.postProcessing.ssao.GlDhSSAOApplyShader_fabric;
-import com.seibel.distanthorizons.common.render.openGl.postProcessing.ssao.GlDhSSAOShader_fabric;
-import com.seibel.distanthorizons.common.render.openGl.terrain.GlDhTerrainShaderProgram_fabric;
+import com.seibel.distanthorizons.common.render.openGl.GlDhMetaRenderer;
+import com.seibel.distanthorizons.common.render.openGl.GlDhTerrainRenderer;
+import com.seibel.distanthorizons.common.render.openGl.postProcessing.ssao.GlDhSSAOApplyShader;
+import com.seibel.distanthorizons.common.render.openGl.postProcessing.ssao.GlDhSSAOShader;
+import com.seibel.distanthorizons.common.render.openGl.terrain.GlDhTerrainShaderProgram;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.system.MemoryStack;
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.nio.IntBuffer;
 
-@Mixin(value = GlDhMetaRenderer_fabric.class, remap = false)
+@Mixin(value = GlDhMetaRenderer.class, remap = false)
 public abstract class NoIrisGlDhMetaRendererMixin_fabric implements GlDhMetaRendererExt {
 	@Shadow
 	private IDhApiShaderProgram shaderProgramForThisFrame;
@@ -44,16 +44,16 @@ public abstract class NoIrisGlDhMetaRendererMixin_fabric implements GlDhMetaRend
 
 	@Override
 	public void rebuildShaders() {
-		GlDhTerrainShaderProgram_fabric old = GlDhTerrainRenderer_fabric.INSTANCE.getTerrainShaderProgram();
+		GlDhTerrainShaderProgram old = GlDhTerrainRenderer.INSTANCE.getTerrainShaderProgram();
 		old.unbind();
 		old.free();
-		((GlDhTerrainRendererMixin_fabric) GlDhTerrainRenderer_fabric.INSTANCE)
+		((GlDhTerrainRendererMixin_fabric) GlDhTerrainRenderer.INSTANCE)
 			.setTerrainShaderProgram(null);
 
-		GlDhSSAOShader_fabric.INSTANCE.free();
-		GlDhSSAOShader_fabric.INSTANCE = new GlDhSSAOShader_fabric();
-		GlDhSSAOApplyShader_fabric.INSTANCE.free();
-		GlDhSSAOApplyShader_fabric.INSTANCE = new GlDhSSAOApplyShader_fabric();
+		GlDhSSAOShader.INSTANCE.free();
+		GlDhSSAOShader.INSTANCE = new GlDhSSAOShader();
+		GlDhSSAOApplyShader.INSTANCE.free();
+		GlDhSSAOApplyShader.INSTANCE = new GlDhSSAOApplyShader();
 	}
 
 	@Override
@@ -70,7 +70,7 @@ public abstract class NoIrisGlDhMetaRendererMixin_fabric implements GlDhMetaRend
 		method = "setGLState",
 		at = @At(
 			value = "INVOKE",
-			target = "Lorg/lwjgl/opengl/GL33;glClearDepth(D)V"
+			target = "Lcom/seibel/distanthorizons/lwjgl/ILWJGLService;glClearDepth(D)V"
 		)
 	)
 	private void avoidClear(DhApiRenderParam renderEventParam, boolean firstPass, CallbackInfo ci) {

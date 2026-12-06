@@ -14,33 +14,28 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.seibel.distanthorizons.common.render.blaze.BlazeDhTerrainRenderer_fabric;
-import com.seibel.distanthorizons.common.render.blaze.wrappers.RenderPassWrapper_fabric;
-import com.seibel.distanthorizons.common.render.blaze.wrappers.RenderPipelineBuilderWrapper_fabric;
-import com.seibel.distanthorizons.core.dataObjects.render.bufferBuilding.LodBufferContainer;
-import com.seibel.distanthorizons.core.render.RenderParams;
-import com.seibel.distanthorizons.core.util.objects.SortedArraySet;
-import com.seibel.distanthorizons.core.wrapperInterfaces.minecraft.IProfilerWrapper;
+import com.seibel.distanthorizons.api.enums.rendering.EDhApiTerrainRenderPass;
+import com.seibel.distanthorizons.api.interfaces.render.renderDef.AbstractDhApiRenderDefinition;
+import com.seibel.distanthorizons.api.interfaces.render.renderDef.objects.IDhApiTerrainBufferContainer;
+import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam;
+import com.seibel.distanthorizons.api.objects.util.IDhApiReadOnlyList;
+import com.seibel.distanthorizons.common.render.blaze.BlazeDhTerrainRenderer;
+import com.seibel.distanthorizons.common.render.blaze.wrappers.RenderPassWrapper;
+import com.seibel.distanthorizons.common.render.blaze.wrappers.RenderPipelineBuilderWrapper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = BlazeDhTerrainRenderer_fabric.class, remap = false)
+@Mixin(value = BlazeDhTerrainRenderer.class, remap = false)
 public abstract class BlazeDhTerrainRendererMixin_fabric implements BlazeDhTerrainRendererExt {
 	@Shadow
-	private boolean init;
-
-	@Shadow
-	protected abstract void tryInit();
+	private AbstractDhApiRenderDefinition currentRenderDef;
 
 	@Override
 	public void cfi_rebuildPipeline() {
-		if (!init) return;
-
-		init = false;
-		tryInit();
+		currentRenderDef = null;
 	}
 
 	@Inject(method = "<init>", at = @At(value = "TAIL"))
@@ -48,8 +43,8 @@ public abstract class BlazeDhTerrainRendererMixin_fabric implements BlazeDhTerra
 		ShaderUtils.blazeLodRenderer = this;
 	}
 
-	@Inject(method = "tryInit", at = @At(value = "INVOKE", target = "Lcom/seibel/distanthorizons/common/render/blaze/wrappers/RenderPipelineBuilderWrapper_fabric;withVertexMode(Lcom/seibel/distanthorizons/common/render/blaze/wrappers/RenderPipelineBuilderWrapper$EDhVertexMode_fabric;)Lcom/seibel/distanthorizons/common/render/blaze/wrappers/RenderPipelineBuilderWrapper_fabric;"))
-	private void cfi_injectStuffIntoPipeline(CallbackInfo ci, @Local(name = "pipelineBuilder") RenderPipelineBuilderWrapper_fabric pipelineBuilder) {
+	@Inject(method = "tryInit", at = @At(value = "INVOKE", target = "Lcom/seibel/distanthorizons/common/render/blaze/wrappers/RenderPipelineBuilderWrapper;withVertexMode(Lcom/seibel/distanthorizons/common/render/blaze/wrappers/RenderPipelineBuilderWrapper$EDhVertexMode;)Lcom/seibel/distanthorizons/common/render/blaze/wrappers/RenderPipelineBuilderWrapper;"))
+	private void cfi_injectStuffIntoPipeline(CallbackInfo ci, @Local(name = "pipelineBuilder") RenderPipelineBuilderWrapper pipelineBuilder) {
 		pipelineBuilder.withUniformBuffer("cfi_u_DHPerDraw");
 		pipelineBuilder.withUniformBuffer("cfi_u_DHGlobals");
 		pipelineBuilder.withSampler("cfi_sky");
@@ -66,10 +61,9 @@ public abstract class BlazeDhTerrainRendererMixin_fabric implements BlazeDhTerra
 		)
 	)
 	private void cfi_setup(
-		RenderParams renderEventParam,
-		boolean opaquePass,
-		SortedArraySet<LodBufferContainer> bufferContainers,
-		IProfilerWrapper profiler,
+		DhApiRenderParam apiRenderEventParam,
+		EDhApiTerrainRenderPass renderPass,
+		IDhApiReadOnlyList<? extends IDhApiTerrainBufferContainer> bufferContainers,
 		CallbackInfo ci
 	) {
 		if (!Config.isModEnabled || !CompatibilityHook.isDHRenderingEnabled())
@@ -82,18 +76,17 @@ public abstract class BlazeDhTerrainRendererMixin_fabric implements BlazeDhTerra
 		method = "render",
 		at = @At(
 			value = "INVOKE",
-			target = "Lcom/seibel/distanthorizons/common/render/blaze/wrappers/RenderPassWrapper_fabric;setUniform(Ljava/lang/String;Lcom/seibel/distanthorizons/common/render/blaze/wrappers/uniform/BlazeUniformBufferWrapper;)V",
+			target = "Lcom/seibel/distanthorizons/common/render/blaze/wrappers/RenderPassWrapper;setUniform(Ljava/lang/String;Lcom/seibel/distanthorizons/common/render/blaze/wrappers/uniform/BlazeUniformBufferWrapper;)V",
 			ordinal = 1,
 			shift = At.Shift.AFTER
 		)
 	)
 	private void cfi_setup(
-		RenderParams renderEventParam,
-		boolean opaquePass,
-		SortedArraySet<LodBufferContainer> bufferContainers,
-		IProfilerWrapper profiler,
+		DhApiRenderParam apiRenderEventParam,
+		EDhApiTerrainRenderPass renderPass,
+		IDhApiReadOnlyList<? extends IDhApiTerrainBufferContainer> bufferContainers,
 		CallbackInfo ci,
-		@Local(name = "renderPassWrapper") RenderPassWrapper_fabric renderPassWrapper
+		@Local(name = "renderPassWrapper") RenderPassWrapper renderPassWrapper
 	) {
 		if (!Config.isModEnabled || !CompatibilityHook.isDHRenderingEnabled())
 			return;
@@ -113,19 +106,18 @@ public abstract class BlazeDhTerrainRendererMixin_fabric implements BlazeDhTerra
 		method = "render",
 		at = @At(
 			value = "INVOKE",
-			target = "Lcom/seibel/distanthorizons/common/render/blaze/wrappers/RenderPassWrapper_fabric;setUniform(Ljava/lang/String;Lcom/seibel/distanthorizons/common/render/blaze/wrappers/uniform/BlazeUniformBufferWrapper;)V",
+			target = "Lcom/seibel/distanthorizons/common/render/blaze/wrappers/RenderPassWrapper;setUniform(Ljava/lang/String;Lcom/seibel/distanthorizons/common/render/blaze/wrappers/uniform/BlazeUniformBufferWrapper;)V",
 			ordinal = 2,
 			shift = At.Shift.AFTER
 		)
 	)
 	private void cfi_bindPerDraw(
-		RenderParams renderEventParam,
-		boolean opaquePass,
-		SortedArraySet<LodBufferContainer> bufferContainers,
-		IProfilerWrapper profiler,
+		DhApiRenderParam apiRenderEventParam,
+		EDhApiTerrainRenderPass renderPass,
+		IDhApiReadOnlyList<? extends IDhApiTerrainBufferContainer> bufferContainers,
 		CallbackInfo ci,
-		@Local(name = "renderPassWrapper") RenderPassWrapper_fabric renderPassWrapper,
-		@Local(name = "bufferContainer") LodBufferContainer bufferContainer
+		@Local(name = "renderPassWrapper") RenderPassWrapper renderPassWrapper,
+		@Local(name = "apiBufferContainer") IDhApiTerrainBufferContainer bufferContainer
 	) {
 		if (!Config.isModEnabled || !CompatibilityHook.isDHRenderingEnabled())
 			return;
@@ -142,17 +134,16 @@ public abstract class BlazeDhTerrainRendererMixin_fabric implements BlazeDhTerra
 		method = "render",
 		at = @At(
 			value = "INVOKE",
-			target = "Lcom/seibel/distanthorizons/core/wrapperInterfaces/render/objects/ILodContainerUniformBufferWrapper;tryUpload(Lcom/seibel/distanthorizons/core/dataObjects/render/bufferBuilding/LodBufferContainer;)V",
+			target = "Lcom/seibel/distanthorizons/api/interfaces/render/renderDef/objects/IDhApiTerrainContainerUniformBufferWrapper;tryUpload(Lcom/seibel/distanthorizons/api/interfaces/render/renderDef/objects/IDhApiTerrainBufferContainer;)V",
 			shift = At.Shift.AFTER
 		)
 	)
 	private void cfi_uploadUniforms(
-		RenderParams renderEventParam,
-		boolean opaquePass,
-		SortedArraySet<LodBufferContainer> bufferContainers,
-		IProfilerWrapper profiler,
+		DhApiRenderParam apiRenderEventParam,
+		EDhApiTerrainRenderPass renderPass,
+		IDhApiReadOnlyList<? extends IDhApiTerrainBufferContainer> bufferContainers,
 		CallbackInfo ci,
-		@Local(name = "bufferContainer") LodBufferContainer bufferContainer
+		@Local(name = "bufferContainer") IDhApiTerrainBufferContainer bufferContainer
 	) {
 		if (!Config.isModEnabled || !CompatibilityHook.isDHRenderingEnabled()) return;
 

@@ -3,9 +3,9 @@ package com.koteinik.chunksfadein.compat.dh.mixin.ogl;
 import com.koteinik.chunksfadein.config.Config;
 import com.koteinik.chunksfadein.core.SkyFBO;
 import com.koteinik.chunksfadein.hooks.CompatibilityHook;
-import com.seibel.distanthorizons.common.render.openGl.postProcessing.ssao.GlDhSSAOApplyShader_fabric;
+import com.seibel.distanthorizons.common.render.openGl.postProcessing.ssao.GlDhSSAOApplyShader;
 import com.seibel.distanthorizons.common.render.openGl.util.GlAbstractShaderRenderer;
-import com.seibel.distanthorizons.core.render.RenderParams;
+import com.seibel.distanthorizons.core.render.RenderParam;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL32;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = GlDhSSAOApplyShader_fabric.class, remap = false)
+@Mixin(value = GlDhSSAOApplyShader.class, remap = false)
 public abstract class SSAOApplyShaderMixin_fabric extends GlAbstractShaderRenderer {
 	@Unique
 	private int fadeTex;
@@ -26,7 +26,7 @@ public abstract class SSAOApplyShaderMixin_fabric extends GlAbstractShaderRender
 	}
 
 	@Inject(method = "onApplyUniforms", at = @At(value = "TAIL"))
-	private void modifyOnApplyUniforms(RenderParams renderParams, CallbackInfo ci) {
+	private void modifyOnApplyUniforms(RenderParam renderParams, CallbackInfo ci) {
 		if (!Config.isModEnabled || !Config.isFadeEnabled || !CompatibilityHook.isDHSSAOEnabled())
 			return;
 
