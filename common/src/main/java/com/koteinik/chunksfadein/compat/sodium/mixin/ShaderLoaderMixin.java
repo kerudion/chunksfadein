@@ -26,10 +26,6 @@ public abstract class ShaderLoaderMixin {
 		String shaderFileName = splittedPath[splittedPath.length - 1];
 
 		switch (shaderFileName) {
-			case "fog.glsl":
-				source = prepareFogInjector().get(source);
-				break;
-
 			case "block_layer_opaque.fsh":
 				source = prepareFragmentInjector().get(source);
 				break;
@@ -43,21 +39,6 @@ public abstract class ShaderLoaderMixin {
 		}
 
 		return source;
-	}
-
-	private static ShaderInjector prepareFogInjector() {
-		ShaderInjector injector = new ShaderInjector();
-
-		if (!Config.isModEnabled || !Config.isFadeEnabled || Config.fogOverrideMode == FogOverrideMode.NONE)
-			return injector;
-
-		if (Config.fadeMixType == FadeMixType.OKLAB)
-			injector.replace(
-				"mix(fragColor.rgb, fogColor.rgb, factor * fogColor.a)",
-				"_cfi_mix_srgb_in_oklab(fragColor.rgb, fogColor.rgb, factor * fogColor.a)"
-			);
-
-		return injector;
 	}
 
 	private static ShaderInjector prepareFragmentInjector() {
@@ -76,18 +57,25 @@ public abstract class ShaderLoaderMixin {
 			case NONE -> "false";
 		};
 
+		String fogMix = "";
+		if (Config.fogOverrideMode == FogOverrideMode.CYLINDRICAL)
+			fogMix = "fogColor.rgb = %s(fogColor.rgb, fadeColor, smoothstep(%s, 1.0, renderFog));"
+				.formatted(
+					Config.fadeMixType == FadeMixType.OKLAB ? "_cfi_mix_srgb_in_oklab" : "mix",
+					Math.min(Config.fogMixStart, 0.999)
+				);
+
 		injector.replace(
 			"fragColor = _linearFog({color}, v_FragDistance, u_FogColor, u_FogStart, u_FogEnd);",
 			"#ifdef USE_FOG",
-			"vec3 fadeColor;",
 			"vec4 fogColor = u_FogColor;",
+			"float renderFog = v_FragDistance < u_FogEnd ? smoothstep(u_FogStart, u_FogEnd, v_FragDistance) : 1.0;",
+			"vec3 fadeColor = vec3(0.0);",
 			"if (cfi_FadeFactor < 1.0 || %s) {".formatted(inFogRange),
 			"fadeColor = texture(cfi_sky, gl_FragCoord.xy / cfi_screenSize).rgb;",
-			"if (%s) {".formatted(inFogRange),
-			"fogColor.rgb = fadeColor;",
+			fogMix,
 			"}",
-			"}",
-			"fragColor = _linearFog({color}, v_FragDistance, fogColor, u_FogStart, u_FogEnd);",
+			"{frag_color} = vec4(mix({color}.rgb, fogColor.rgb, renderFog * fogColor.a), {color}.a);",
 			shader.fragColorMod("{frag_color}.rgb", "fadeColor", true).flushMultiline(),
 			"#else",
 			"if (cfi_FadeFactor < 1.0) {",
