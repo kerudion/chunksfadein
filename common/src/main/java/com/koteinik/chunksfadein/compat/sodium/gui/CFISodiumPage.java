@@ -110,6 +110,21 @@ public class CFISodiumPage extends OptionPage {
 				.setBinding((c, v) -> cfiStorage.setEnumDirty(FOG_OVERRIDE_KEY, v), c -> fogOverrideMode)
 				.build())
 			.add(OptionImpl.createBuilder(int.class, cfiStorage)
+				.setName(translatable(FOG_MIX_START))
+				.setTooltip(tooltip(FOG_MIX_START))
+				.setControl(o -> new SliderControl(
+					o,
+					roundToInt(MIN_FOG_MIX_START * 100),
+					roundToInt(MAX_FOG_MIX_START * 100),
+					1,
+					scaled(100)
+				))
+				.setBinding(
+					(c, v) -> cfiStorage.setDoubleDirty(FOG_MIX_START_KEY, v / 100D),
+					c -> roundToInt(fogMixStart * 100)
+				)
+				.build())
+			.add(OptionImpl.createBuilder(int.class, cfiStorage)
 				.setName(translatable(FADE_TIME))
 				.setTooltip(tooltip(FADE_TIME))
 				.setControl(o -> new SliderControl(
