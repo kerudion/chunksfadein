@@ -54,34 +54,30 @@ public class ShaderManagerMixin {
 
 		injector.insertAfterVersion(shader.utilFunctions().flushMultiline());
 
-		String inFogRange = switch (Config.fogOverrideMode) {
-			case BOTH -> "v_FragDistance.x > u_RenderFog.x || v_FragDistance.y > u_EnvironmentFog.x";
-			case CYLINDRICAL -> "v_FragDistance.x > u_RenderFog.x";
-			case SPHERICAL -> "v_FragDistance.y > u_EnvironmentFog.x && v_FragDistance.x < u_RenderFog.x";
-			case NONE -> "false";
-		};
-
-		String applyFog;
-		if (Config.fogOverrideMode != FogOverrideMode.NONE && Config.fadeMixType == FadeMixType.OKLAB) {
-			applyFog = "float cfi_fogValue = total_fog_value(v_FragDistance.y, v_FragDistance.x, u_EnvironmentFog.x, u_EnvironmentFog.y, u_RenderFog.x, u_RenderFog.y);";
-			applyFog += "\ncolor = vec4(_cfi_mix_srgb_in_oklab({color}.rgb, fogColor.rgb, cfi_fogValue * fogColor.a), {color}.a);";
-		} else {
-			applyFog = "color = _linearFog({color}, v_FragDistance, fogColor, u_EnvironmentFog, u_RenderFog, 1.0);";
+		boolean fadeEnv = Config.fogOverrideMode == FogOverrideMode.SPHERICAL;
+		boolean fadeRender = Config.fogOverrideMode == FogOverrideMode.CYLINDRICAL;
+		if (Config.fogOverrideMode == FogOverrideMode.BOTH) {
+			fadeEnv = true;
+			fadeRender = true;
 		}
 
 		injector.replace(
 			"return _linearFog(color, v_FragDistance, fogColor, u_EnvironmentFog, u_RenderFog, factor);",
-			"vec3 fadeColor;",
-			"if (cfi_FadeFactor < 1.0 || %s) {".formatted(inFogRange),
+			"float envFog = linear_fog_value(v_FragDistance.y, u_EnvironmentFog.x, u_EnvironmentFog.y);",
+			"float renderFog = linear_fog_value(v_FragDistance.x, u_RenderFog.x, u_RenderFog.y);",
+			"float totalFog = max(envFog, renderFog) * fogColor.a;",
+			"float skyFog = smoothstep(%s, 1.0, max(%s ? envFog : 0.0, %s ? renderFog : 0.0));"
+				.formatted(Math.min(Config.fogMixStart, 0.999), fadeEnv, fadeRender),
+			"vec3 fadeColor = vec3(0.0);",
+			"if (cfi_FadeFactor < 1.0 || skyFog > 0.0) {",
 			"fadeColor = texture(cfi_sky, gl_FragCoord.xy / cfi_screenSize).rgb;",
 			"#ifdef OIT_ACCUMULATE",
 			"fadeColor *= {color}.a;",
 			"#endif",
-			"if (%s) {".formatted(inFogRange),
-			"fogColor.rgb = fadeColor;",
+			"fogColor.rgb = %s(fogColor.rgb, fadeColor, skyFog);"
+				.formatted(Config.fadeMixType == FadeMixType.OKLAB ? "_cfi_mix_srgb_in_oklab" : "mix"),
 			"}",
-			"}",
-			applyFog,
+			"color.rgb = mix(color.rgb, fogColor.rgb, totalFog);",
 			shader.fragColorMod("color.rgb", "fadeColor", true).flushMultiline(),
 			"return color;"
 		);

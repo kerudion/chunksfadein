@@ -41,6 +41,8 @@
   "settings.chunksfadein.fog_override.cylindrical": "Cylindrical",
   "settings.chunksfadein.fog_override.spherical": "Spherical",
   "settings.chunksfadein.fog_override.none": "None",
+  "settings.chunksfadein.fog_mix_start": "Fog mix start",
+  "settings.chunksfadein.fog_mix_start.tooltip": "Controls at what relative point the selected fog type(s) color will start to be gradually mixed with the sky color.",
   "settings.chunksfadein.fade_time": "Fade time",
   "settings.chunksfadein.fade_time.tooltip": "Controls the time it takes for chunks to fade in fully.",
   "settings.chunksfadein.fade_near_player": "Fade near player",
