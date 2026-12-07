@@ -38,6 +38,7 @@ public class SettingsScreen extends Screen {
 	public static final String FADE_CURVE = "settings.chunksfadein.fade_curve";
 	public static final String FADE_MIX_TYPE = "settings.chunksfadein.fade_mix_type";
 	public static final String FOG_OVERRIDE = "settings.chunksfadein.fog_override";
+	public static final String FOG_MIX_START = "settings.chunksfadein.fog_mix_start";
 	public static final String FADE_TIME = "settings.chunksfadein.fade_time";
 	public static final String FADE_NEAR_PLAYER = "settings.chunksfadein.fade_near_player";
 	public static final String ANIMATION_ENABLED = "settings.chunksfadein.animation_enabled";
@@ -147,6 +148,16 @@ public class SettingsScreen extends Screen {
 		CFIButton fogOverride = CFIButtonBuilder.cycle(FOG_OVERRIDE, Config.FOG_OVERRIDE_KEY, FogOverrideMode.class)
 			.onPress(markDirty)
 			.build();
+		CFISlider fogMixStart = new CFISliderBuilder()
+			.getValue(() -> Config.fogMixStart / Config.MAX_FOG_MIX_START)
+			.applyValue(v -> Config.setDouble(Config.FOG_MIX_START_KEY, v * Config.MAX_FOG_MIX_START))
+			.onChange(markDirty)
+			.displayText(v -> GuiUtils.text(
+				FOG_MIX_START,
+				String.valueOf(MathUtils.round(Config.fogMixStart, 2))
+			))
+			.tooltip(GuiUtils.tooltip(FOG_MIX_START))
+			.build();
 		CFISlider fadeTime = new CFISliderBuilder()
 			.getValue(() -> Config.secondsFromFadeChange() / Config.MAX_FADE_TIME)
 			.applyValue(v -> Config.setDouble(Config.FADE_TIME_KEY, v * Config.MAX_FADE_TIME))
@@ -162,7 +173,8 @@ public class SettingsScreen extends Screen {
 		list.add(fadePatchShaders);
 		list.add(fadeType, fadeTime, fadeTime.makeResetButton(Config.FADE_TIME_KEY));
 		list.add(fadeCurve, fadeMixType);
-		list.add(fogOverride, fadeNearPlayer);
+		list.add(fogOverride, fogMixStart);
+		list.add(fadeNearPlayer);
 
 		CFIButton animationEnabled = CFIButtonBuilder.choice(ANIMATION_ENABLED, Config.ANIMATION_ENABLED_KEY)
 			.onPress(markDirty)

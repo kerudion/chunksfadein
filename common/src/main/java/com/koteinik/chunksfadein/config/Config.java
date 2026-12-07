@@ -21,6 +21,8 @@ public class Config {
 
 	public static final double MIN_FADE_TIME = 0.01;
 	public static final double MAX_FADE_TIME = 10;
+	public static final double MIN_FOG_MIX_START = 0;
+	public static final double MAX_FOG_MIX_START = 1;
 	public static final double MIN_ANIMATION_TIME = 0.01;
 	public static final double MAX_ANIMATION_TIME = 10;
 	public static final double MIN_ANIMATION_OFFSET = -128;
@@ -42,6 +44,7 @@ public class Config {
 	public static final FadeCurve DEFAULT_FADE_CURVE = FadeCurve.QUINTIC;
 	public static final FadeMixType DEFAULT_FADE_MIX_TYPE = FadeMixType.LINEAR;
 	public static final FogOverrideMode DEFAULT_FOG_OVERRIDE = FogOverrideMode.CYLINDRICAL;
+	public static final double DEFAULT_FOG_MIX_START = 0.6;
 	public static final boolean DEFAULT_FADE_NEAR_PLAYER = true;
 	public static final boolean DEFAULT_ANIMATION_ENABLED = false;
 	public static final boolean DEFAULT_ANIMATION_PATCH_SHADERS = true;
@@ -68,6 +71,7 @@ public class Config {
 	public static final String FADE_CURVE_KEY = "fade-curve";
 	public static final String FADE_MIX_TYPE_KEY = "fade-mix-type";
 	public static final String FOG_OVERRIDE_KEY = "fog-override";
+	public static final String FOG_MIX_START_KEY = "fog-mix-start";
 	public static final String FADE_NEAR_PLAYER_KEY = "fade-near-player";
 	public static final String ANIMATION_ENABLED_KEY = "animation-enabled";
 	public static final String ANIMATION_PATCH_SHADERS_KEY = "animation-patch-shaders";
@@ -104,6 +108,7 @@ public class Config {
 	public static float animationFactor; // for DISPLACEMENT, SCALE
 	public static float animationChangePerMs;
 	public static float fadeChangePerMs;
+	public static float fogMixStart;
 
 	public static int worldCurvature;
 	public static int configVersion;
@@ -176,6 +181,14 @@ public class Config {
 			FADE_TIME_KEY
 		))
 			.addListener((o) -> fadeChangePerMs = fadeChangeFromSeconds(o));
+		addEntry(new ConfigEntryDoubleLimitable(
+			MIN_FOG_MIX_START,
+			MAX_FOG_MIX_START,
+			DEFAULT_FOG_MIX_START,
+			tooltip(FOG_MIX_START),
+			FOG_MIX_START_KEY
+		))
+			.addListener((o) -> fogMixStart = o.floatValue());
 		addEntry(new ConfigEntryDoubleLimitable(
 			MIN_ANIMATION_TIME,
 			MAX_ANIMATION_TIME,
