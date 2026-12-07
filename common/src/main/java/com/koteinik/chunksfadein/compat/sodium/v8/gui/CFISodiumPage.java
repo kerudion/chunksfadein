@@ -134,6 +134,19 @@ public class CFISodiumPage implements ConfigEntryPoint {
 							.setDefaultValue(DEFAULT_FOG_OVERRIDE)
 					)
 					.addOption(
+						builder.createIntegerOption(ResourceLocation.parse("chunksfadein:fog_mix_start"))
+							.setStorageHandler(handler)
+							.setName(translatable(FOG_MIX_START))
+							.setTooltip(tooltip(FOG_MIX_START))
+							.setRange(roundToInt(MIN_FOG_MIX_START * 100), roundToInt(MAX_FOG_MIX_START * 100), 1)
+							.setValueFormatter(scaled(100))
+							.setBinding(
+								v -> cfiStorage.setDoubleDirty(FOG_MIX_START_KEY, v / 100D),
+								() -> roundToInt(fogMixStart * 100)
+							)
+							.setDefaultValue(roundToInt(DEFAULT_FOG_MIX_START * 100))
+					)
+					.addOption(
 						builder.createIntegerOption(ResourceLocation.parse("chunksfadein:fade_time"))
 							.setStorageHandler(handler)
 							.setName(translatable(FADE_TIME))
