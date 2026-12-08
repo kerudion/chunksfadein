@@ -21,8 +21,8 @@ public abstract class ShaderBindingContextMixin extends GlObject implements Shad
 		if (index < 0)
 			return null;
 
-		GL32C.glUniformBlockBinding(this.handle(), index, 1);
-		return (GlUniformBlockExt) new GlUniformBlock(1);
+		GL32C.glUniformBlockBinding(this.handle(), index, 13);
+		return (GlUniformBlockExt) new GlUniformBlock(13);
 	}
 
 	@Override
