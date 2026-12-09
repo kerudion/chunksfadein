@@ -3,8 +3,8 @@ package com.koteinik.chunksfadein.compat.dh.mixin.blaze;
 import com.koteinik.chunksfadein.Logger;
 import com.koteinik.chunksfadein.config.Config;
 import com.koteinik.chunksfadein.core.SkyFBO;
-import com.koteinik.chunksfadein.core.Utils;
 import com.koteinik.chunksfadein.hooks.CompatibilityHook;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam;
 import com.seibel.distanthorizons.common.render.blaze.BlazeDhMetaRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,8 +26,12 @@ public class BlazeDhMetaRendererMixin {
 		if (fbo == null)
 			return;
 
+		GpuTexture dhColor = ((BlazeDhMetaRenderer) (Object) this).dhColorTextureWrapper.getTexture();
+		if (dhColor == null)
+			return;
+
 		try {
-			fbo.blitFromTexture(Utils.mainColorTexture());
+			fbo.blitFromTexture(dhColor);
 		} catch (Exception e) {
 			Logger.error("Failed to blit main color texture after DH rendering:", e);
 		}
