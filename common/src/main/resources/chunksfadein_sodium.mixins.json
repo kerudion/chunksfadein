@@ -11,8 +11,8 @@
     "RenderRegionMixin",
     "RenderSectionManagerMixin",
     "RenderSectionMixin",
-    "ShaderChunkRendererMixin",
     "ShaderManagerMixin",
+    "SodiumTerrainPipelinesMixin",
     "SodiumWorldRendererMixin"
   ],
   "server": [],

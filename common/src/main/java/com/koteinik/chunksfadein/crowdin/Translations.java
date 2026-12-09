@@ -52,12 +52,12 @@ public class Translations {
 			}
 
 			@Override
-			public <T> @NotNull Optional<T> visit(FormattedText.@NotNull ContentConsumer<T> consumer) {
+			public <T> @NotNull Optional<T> visitUnbounded(FormattedText.@NotNull ContentConsumer<T> consumer) {
 				return consumer.accept(Translations.resolve(key));
 			}
 
 			@Override
-			public <T> @NotNull Optional<T> visit(FormattedText.@NotNull StyledContentConsumer<T> consumer, @NotNull Style style) {
+			public <T> @NotNull Optional<T> visitUnbounded(FormattedText.@NotNull StyledContentConsumer<T> consumer, @NotNull Style style) {
 				return consumer.accept(style, Translations.resolve(key));
 			}
 		});

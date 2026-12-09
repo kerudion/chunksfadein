@@ -62,7 +62,8 @@ public class ShaderManagerMixin {
 		}
 
 		injector.replace(
-			"return _linearFog(color, v_FragDistance, fogColor, u_EnvironmentFog, u_RenderFog, factor);",
+			"fragColor = calculateFinalColor(color);",
+			"vec4 fogColor = u_FogColor;",
 			"float envFog = linear_fog_value(v_FragDistance.y, u_EnvironmentFog.x, u_EnvironmentFog.y);",
 			"float renderFog = linear_fog_value(v_FragDistance.x, u_RenderFog.x, u_RenderFog.y);",
 			"float totalFog = max(envFog, renderFog) * fogColor.a;",
@@ -71,15 +72,15 @@ public class ShaderManagerMixin {
 			"vec3 fadeColor = vec3(0.0);",
 			"if (cfi_FadeFactor < 1.0 || skyFog > 0.0) {",
 			"fadeColor = texture(cfi_sky, gl_FragCoord.xy / cfi_screenSize).rgb;",
-			"#ifdef OIT_ACCUMULATE",
-			"fadeColor *= {color}.a;",
-			"#endif",
 			"fogColor.rgb = %s(fogColor.rgb, fadeColor, skyFog);"
 				.formatted(Config.fadeMixType == FadeMixType.OKLAB ? "_cfi_mix_srgb_in_oklab" : "mix"),
 			"}",
 			"color.rgb = mix(color.rgb, fogColor.rgb, totalFog);",
 			shader.fragColorMod("color.rgb", "fadeColor", true).flushMultiline(),
-			"return color;"
+			"#ifdef OIT_ACCUMULATE",
+			"color = sampleColorForAccumulation(color);",
+			"#endif",
+			"fragColor = color;"
 		);
 
 		return injector;

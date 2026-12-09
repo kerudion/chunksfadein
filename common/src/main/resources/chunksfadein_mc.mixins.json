@@ -9,6 +9,7 @@
     "ClientboundLoginPacketMixin",
     "ClientLanguageMixin",
     "EntityRendererMixin",
+    "GlBufferAccessor",
     "ItemFrameEntityRendererMixin",
     "LanguageMixin",
     "LevelRendererMixin",

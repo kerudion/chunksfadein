@@ -38,15 +38,15 @@ public class UpdateNotifier {
 					textList.add(Component.literal("§8" + changelogs));
 
 					Style downloadLink = Style.EMPTY.withClickEvent(new ClickEvent.OpenUrl(URI.create(latestVersion.downloadUrl)));
-					textList.addAll(Component.literal(" §2> Download").toFlatList(downloadLink));
+					textList.add(Component.literal(" §2> Download").withStyle(downloadLink));
 
 					Style issuesLink = Style.EMPTY
 						.withClickEvent(new ClickEvent.OpenUrl(URI.create(
 							"https://github.com/kerudion/chunksfadein/issues"
 						)));
 
-					textList.addAll(Component.literal(" §8§nReport Chunks Fade In bugs to GitHub")
-						.toFlatList(issuesLink));
+					textList.add(Component.literal(" §8§nReport Chunks Fade In bugs to GitHub")
+						.withStyle(issuesLink));
 
 					Minecraft minecraft = Minecraft.getInstance();
 					LocalPlayer player = minecraft.player;

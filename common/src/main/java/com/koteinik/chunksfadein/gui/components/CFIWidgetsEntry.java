@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.ContainerObjectSelectionList.Entry;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
@@ -26,17 +27,17 @@ public class CFIWidgetsEntry extends Entry<CFIWidgetsEntry> {
 	}
 
 	@Override
-	public List<? extends GuiEventListener> children() {
+	public @NonNull List<? extends GuiEventListener> children() {
 		return widgets;
 	}
 
 	@Override
-	public List<? extends NarratableEntry> narratables() {
+	public @NonNull List<? extends NarratableEntry> narratables() {
 		return widgets;
 	}
 
 	@Override
-	public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+	public void extractContent(@NonNull GuiGraphicsExtractor context, boolean hovered) {
 		for (int i = 0; i < widgets.size(); i++) {
 			AbstractWidget widget = widgets.get(i);
 
@@ -45,7 +46,7 @@ public class CFIWidgetsEntry extends Entry<CFIWidgetsEntry> {
 				gridX = -1;
 
 			widget.setPosition(calculateX(gridX), y - (int) listWidget.scrollAmount());
-			widget.extractRenderState(context, mouseX, mouseY, tickDelta);
+			widget.extractRenderState(context);
 		}
 	}
 

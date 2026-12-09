@@ -7,8 +7,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.backend.opengl.FrameBufferAttachment;
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
-import com.mojang.renderpearl.backend.opengl.GlTexture;
 import net.caffeinemc.mods.sodium.client.gpu.device.backend.DrawBackend;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
@@ -112,7 +110,7 @@ public class SkyFBO {
 			if (drawFbo == -1) drawFbo = GL30.glGenFramebuffers();
 			if (readFbo == -1) readFbo = GL30.glGenFramebuffers();
 
-			int lastRead = GlStateManager.getFrameBuffer(GL30.GL_READ_FRAMEBUFFER);
+			int lastRead = GL30.glGetInteger(GL30.GL_READ_FRAMEBUFFER);
 			int lastReadTexId = GL30.glGetFramebufferAttachmentParameteri(
 				GL30.GL_READ_FRAMEBUFFER,
 				GL30.GL_COLOR_ATTACHMENT0,
@@ -123,7 +121,7 @@ public class SkyFBO {
 				GL30.GL_COLOR_ATTACHMENT0,
 				GL30.GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL
 			);
-			int lastDraw = GlStateManager.getFrameBuffer(GL30.GL_DRAW_FRAMEBUFFER);
+			int lastDraw = GL30.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER);
 			int lastDrawTexId = GL30.glGetFramebufferAttachmentParameteri(
 				GL30.GL_DRAW_FRAMEBUFFER,
 				GL30.GL_COLOR_ATTACHMENT0,
@@ -135,37 +133,37 @@ public class SkyFBO {
 				GL30.GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL
 			);
 
-			GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, readFbo);
-			GlStateManager._glFramebufferTexture2D(
+			GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, readFbo);
+			GL30.glFramebufferTexture2D(
 				GL30.GL_READ_FRAMEBUFFER,
 				GL30.GL_COLOR_ATTACHMENT0,
 				GL11.GL_TEXTURE_2D,
 				srcTex, 0
 			);
 
-			GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, drawFbo);
-			GlStateManager._glFramebufferTexture2D(
+			GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, drawFbo);
+			GL30.glFramebufferTexture2D(
 				GL30.GL_DRAW_FRAMEBUFFER,
 				GL30.GL_COLOR_ATTACHMENT0,
 				GL11.GL_TEXTURE_2D,
 				dst.glId(), dst.fboMipLevel()
 			);
 
-			GlStateManager._glBlitFrameBuffer(
+			GL30.glBlitFramebuffer(
 				0, 0, srcWidth, srcHeight,
 				0, 0, width, height,
 				GL11.GL_COLOR_BUFFER_BIT,
 				GL11.GL_NEAREST
 			);
 
-			GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, lastRead);
-			GlStateManager._glFramebufferTexture2D(
+			GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, lastRead);
+			GL30.glFramebufferTexture2D(
 				GL30.GL_READ_FRAMEBUFFER,
 				GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D,
 				lastReadTexId, lastReadMipLevel
 			);
-			GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, lastDraw);
-			GlStateManager._glFramebufferTexture2D(
+			GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, lastDraw);
+			GL30.glFramebufferTexture2D(
 				GL30.GL_DRAW_FRAMEBUFFER,
 				GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D,
 				lastDrawTexId, lastDrawMipLevel
@@ -178,8 +176,8 @@ public class SkyFBO {
 
 			if (drawFbo == -1) drawFbo = GL30.glGenFramebuffers();
 
-			int lastRead = GlStateManager.getFrameBuffer(GL30.GL_READ_FRAMEBUFFER);
-			int lastDraw = GlStateManager.getFrameBuffer(GL30.GL_DRAW_FRAMEBUFFER);
+			int lastRead = GL30.glGetInteger(GL30.GL_READ_FRAMEBUFFER);
+			int lastDraw = GL30.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER);
 			int lastDrawTexId = GL30.glGetFramebufferAttachmentParameteri(
 				GL30.GL_DRAW_FRAMEBUFFER,
 				GL30.GL_COLOR_ATTACHMENT0,
@@ -191,26 +189,26 @@ public class SkyFBO {
 				GL30.GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL
 			);
 
-			GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, buffer);
+			GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, buffer);
 
-			GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, drawFbo);
-			GlStateManager._glFramebufferTexture2D(
+			GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, drawFbo);
+			GL30.glFramebufferTexture2D(
 				GL30.GL_DRAW_FRAMEBUFFER,
 				GL30.GL_COLOR_ATTACHMENT0,
 				GL11.GL_TEXTURE_2D,
 				dst.glId(), dst.fboMipLevel()
 			);
 
-			GlStateManager._glBlitFrameBuffer(
+			GL30.glBlitFramebuffer(
 				0, 0, srcWidth, srcHeight,
 				0, 0, width, height,
 				GL11.GL_COLOR_BUFFER_BIT,
 				GL11.GL_NEAREST
 			);
 
-			GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, lastRead);
-			GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, lastDraw);
-			GlStateManager._glFramebufferTexture2D(
+			GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, lastRead);
+			GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, lastDraw);
+			GL30.glFramebufferTexture2D(
 				GL30.GL_DRAW_FRAMEBUFFER,
 				GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D,
 				lastDrawTexId, lastDrawMipLevel
@@ -239,15 +237,15 @@ public class SkyFBO {
 		}
 
 		public int textureId() {
-			if (texture.getColorTexture() instanceof GlTexture glTexture)
+			if (texture.getColorTexture() instanceof FrameBufferAttachment glTexture)
 				return glTexture.glId();
 			else
 				return -1;
 		}
 
 		private void cleanup() {
-			if (readFbo != -1) GlStateManager._glDeleteFramebuffers(readFbo);
-			if (drawFbo != -1) GlStateManager._glDeleteFramebuffers(drawFbo);
+			if (readFbo != -1) GL30.glDeleteFramebuffers(readFbo);
+			if (drawFbo != -1) GL30.glDeleteFramebuffers(drawFbo);
 			readFbo = -1;
 			drawFbo = -1;
 		}

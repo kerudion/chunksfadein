@@ -9,8 +9,9 @@ import com.koteinik.chunksfadein.compat.sodium.ext.SodiumWorldRendererExt;
 import com.koteinik.chunksfadein.config.Config;
 import com.koteinik.chunksfadein.core.RenderPhase;
 import com.koteinik.chunksfadein.core.SkyFBO;
-import com.koteinik.chunksfadein.core.Utils;
 import com.koteinik.chunksfadein.hooks.CompatibilityHook;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
@@ -28,11 +29,12 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.state.OptionsRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector4f;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -58,26 +60,62 @@ public class LevelRendererMixin {
 		RenderPhase.renderingLevel = false;
 	}
 
+	@WrapOperation(
+		method = "render",
+		at = @At(
+			value = "FIELD",
+			target = "Lnet/minecraft/client/renderer/state/OptionsRenderState;improvedFog:Z",
+			opcode = Opcodes.GETFIELD
+		)
+	)
+	private boolean cfi_forceImprovedFog(OptionsRenderState instance, Operation<Boolean> original) {
+		return original.call(instance) || (Config.isModEnabled && Config.isFadeEnabled);
+	}
+
+	@WrapOperation(
+		method = "addMainPass",
+		at = @At(
+			value = "FIELD",
+			target = "Lnet/minecraft/client/renderer/state/OptionsRenderState;improvedFog:Z",
+			opcode = Opcodes.GETFIELD
+		)
+	)
+	private boolean cfi_forceImprovedFog_2(OptionsRenderState instance, Operation<Boolean> original) {
+		return original.call(instance) || (Config.isModEnabled && Config.isFadeEnabled);
+	}
+
+	@WrapOperation(
+		method = "lambda$addMainPass$0",
+		at = @At(
+			value = "FIELD",
+			target = "Lnet/minecraft/client/renderer/state/OptionsRenderState;improvedFog:Z",
+			opcode = Opcodes.GETFIELD
+		)
+	)
+	private boolean cfi_forceImprovedFog_3(OptionsRenderState instance, Operation<Boolean> original) {
+		return original.call(instance) || (Config.isModEnabled && Config.isFadeEnabled);
+	}
+
 	@Inject(
 		method = "render",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/renderer/LevelRenderer;prepareChunkRenders(Lorg/joml/Matrix4fc;Z)Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;",
-			shift = At.Shift.AFTER
+			target = "Lnet/minecraft/client/renderer/LevelRenderer;addMainPass(Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;Z)V"
 		)
 	)
-	private void modifyRenderLevel(GraphicsResourceAllocator resourceAllocator, boolean renderOutline, CameraRenderState cameraState, GpuBufferSlice terrainFog, Vector4f fogColor, boolean shouldRenderSky, boolean consistentDepthRequired, CallbackInfo ci, @Local FrameGraphBuilder frameGraphBuilder) {
+	private void modifyRenderLevel(GraphicsResourceAllocator resourceAllocator, boolean renderOutline, CameraRenderState cameraState, GpuBufferSlice fogBuffer, boolean consistentDepthRequired, CallbackInfo ci, @Local FrameGraphBuilder frameGraphBuilder) {
 		if (!Config.isModEnabled)
 			return;
 
 		if (Config.isFadeEnabled) {
 			FramePass framePass = frameGraphBuilder.addPass("cfi_blit_sky");
-			targets.main = framePass.readsAndWrites(targets.main);
 
+			framePass.disableCulling();
+			framePass.reads(targets.sky);
 			framePass.executes(() -> {
 				SkyFBO fbo = SkyFBO.getInstance();
 				if (fbo != null)
-					fbo.blitFromTexture(Utils.mainColorTexture());
+					fbo.blitFromTexture(targets.sky.get().getColorTexture());
 			});
 		}
 

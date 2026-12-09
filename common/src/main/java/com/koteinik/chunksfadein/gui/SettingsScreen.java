@@ -14,6 +14,7 @@ import com.koteinik.chunksfadein.hooks.CompatibilityHook;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.MutableComponent;
+import org.jspecify.annotations.NonNull;
 
 public class SettingsScreen extends Screen {
 	public static final MutableComponent YES = Translations.translatable("settings.chunksfadein.yes");
@@ -88,8 +89,8 @@ public class SettingsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(context, mouseX, mouseY, delta);
+	public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
+		super.extractRenderState(context);
 		context.centeredText(font, title, width / 2, 12, 16777215 | 255 << 24);
 	}
 

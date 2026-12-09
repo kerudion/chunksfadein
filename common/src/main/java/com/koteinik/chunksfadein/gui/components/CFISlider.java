@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetTooltipHolder;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.NonNull;
 
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
@@ -50,8 +51,8 @@ public class CFISlider extends AbstractSliderButton {
 	}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-		super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
+	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor guiGraphics) {
+		super.extractWidgetRenderState(guiGraphics);
 	}
 
 	public CFIButton makeResetButton(String key) {

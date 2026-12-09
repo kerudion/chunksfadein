@@ -1,11 +1,11 @@
 package com.koteinik.chunksfadein.compat.dh;
 
 import com.koteinik.chunksfadein.Logger;
+import com.koteinik.chunksfadein.compat.mc.mixin.GlBufferAccessor;
 import com.koteinik.chunksfadein.core.Utils;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.backend.opengl.GlBuffer;
 import com.mojang.renderpearl.backend.opengl.GlConst;
 import net.caffeinemc.mods.sodium.client.gpu.device.backend.DrawBackend;
 import net.minecraft.client.Minecraft;
@@ -121,7 +121,7 @@ public class LodMaskTexture {
 		);
 
 		if (DrawBackend.BACKEND == DrawBackend.OPENGL)
-			this.gl = new Gl();
+			this.gl = new Gl(textureBuffer);
 		else
 			this.gl = null;
 	}
@@ -196,13 +196,15 @@ public class LodMaskTexture {
 			gl.cleanup();
 	}
 
-	public class Gl {
+	public static class Gl {
+		private final int bufferHandle;
 		private int texture = -1;
 
-		public void bindTexture(int slot) {
-			if (!(textureBuffer instanceof GlBuffer buffer))
-				return;
+		private Gl(GpuBuffer buffer) {
+			bufferHandle = ((GlBufferAccessor) buffer).cfi_handle();
+		}
 
+		public void bindTexture(int slot) {
 			if (texture == -1) texture = GL13.glGenTextures();
 
 			int prevActive = GL13.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
@@ -212,7 +214,7 @@ public class LodMaskTexture {
 			GL33C.glTexBuffer(
 				GL31.GL_TEXTURE_BUFFER,
 				GlConst.toGlInternalId(GpuFormat.R8_SINT),
-				buffer.handle()
+				bufferHandle
 			);
 
 			GL13.glActiveTexture(prevActive);
