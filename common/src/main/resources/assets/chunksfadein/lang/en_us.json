@@ -86,5 +86,9 @@
   "chunksfadein.keybinds": "Chunks Fade In",
   "chunksfadein.keybinds.toggleMod": "Toggle Fading",
   "chunksfadein.alerts.fading.enabled": "Fading enabled!",
-  "chunksfadein.alerts.fading.disabled": "Fading disabled!"
+  "chunksfadein.alerts.fading.disabled": "Fading disabled!",
+  "chunksfadein.update_notifier.title": " §2§lChunks Fade In §7has a new version!",
+  "chunksfadein.update_notifier.changelog": " §8↳ %s§r§7 changelog:",
+  "chunksfadein.update_notifier.download": " §2> Download",
+  "chunksfadein.update_notifier.report_bugs": " §8§nReport Chunks Fade In bugs to GitHub"
 }
